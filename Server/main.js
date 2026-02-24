@@ -1,12 +1,12 @@
-const express = require("express");
+import express from "express";
 const app = express();
-const http = require("http");
-const path = require("path");
-const { Server } = require("socket.io");
+import { createServer } from "http";
+import { join } from "path";
+import { Server } from "socket.io";
 
-const ACTIONS = require("./Actions");
+import { ACTIONS } from "./Action.js";
 
-const server = http.createServer(app);
+const server = createServer(app);
 
 const io = new Server(server);
 
@@ -14,7 +14,7 @@ app.use(express.static("build"));
 
 app.use((req, res, next) => {
 
-    res.sendFile(path.join(__dirname, "index.html"));
+    res.sendFile(join(__dirname, "index.html"));
 });
 
 
