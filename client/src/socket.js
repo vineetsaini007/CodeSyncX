@@ -7,5 +7,5 @@ export const initSocket = async () => {
         timeout: 100000,
         transports: ["websocket"],
         };
-    return io("http://localhost:5000", options);
+    return io("https://codesyncx-vffg.onrender.com", options);
 };

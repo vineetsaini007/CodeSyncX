@@ -26,12 +26,7 @@ const io = new Server(server, {
   },
 });
 
-// Static build (if serving frontend from backend)
-app.use(express.static(path.join(__dirname, "build")));
 
-app.use((req, res) => {
-  res.sendFile(path.join(__dirname, "build", "index.html"));
-});
 const userSocketMap = {};
 
 function getAllConnectedClients(roomId) {
