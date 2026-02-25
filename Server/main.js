@@ -1,77 +1,90 @@
 import express from "express";
-const app = express();
-import { createServer } from "http";
-import { join } from "path";
+import http from "http";
 import { Server } from "socket.io";
+import cors from "cors";
+import path from "path";
+import { fileURLToPath } from "url";
 
 import { ACTIONS } from "./Action.js";
 
-const server = createServer(app);
+const app = express();
+const server = http.createServer(app);
 
-const io = new Server(server);
+// ✅ Fix __dirname in ES Modules
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-app.use(express.static("build"));
+// ✅ Enable CORS
+app.use(cors());
+app.use(express.json());
 
-app.use((req, res, next) => {
-
-    res.sendFile(join(__dirname, "index.html"));
+// ✅ Socket CORS (important for deployment)
+const io = new Server(server, {
+  cors: {
+    origin: "*", // 🔥 Change to frontend URL in production
+    methods: ["GET", "POST"],
+  },
 });
 
+// ✅ Static build (if serving frontend from backend)
+app.use(express.static(path.join(__dirname, "build")));
 
+app.use((req, res) => {
+  res.sendFile(path.join(__dirname, "build", "index.html"));
+});
 const userSocketMap = {};
+
 function getAllConnectedClients(roomId) {
-    return Array.from(io.sockets.adapter.rooms.get(roomId) || []).map(
-            (socketId) => {
-                            return {
-                                    socketId,
-                                    username: userSocketMap[socketId],
-                                    };
-                            });
+  return Array.from(io.sockets.adapter.rooms.get(roomId) || []).map(
+    (socketId) => ({
+      socketId,
+      username: userSocketMap[socketId],
+    })
+  );
 }
 
 io.on("connection", (socket) => {
-    console.log("socket connected", socket.id);
-    
-    socket.on(ACTIONS.JOIN, ({ roomId, username }) => {
-        userSocketMap[socket.id] = username;
-        socket.join(roomId);
-        
-        const clients = getAllConnectedClients(roomId);
+  console.log("Socket connected:", socket.id);
 
-        clients.forEach(({ socketId }) => {
+  socket.on(ACTIONS.JOIN, ({ roomId, username }) => {
+    userSocketMap[socket.id] = username;
+    socket.join(roomId);
 
-                io.to(socketId).emit(ACTIONS.JOINED, {
-                clients,
-                username,
-                socketId: socket.id,
-                });
-        });
-            });
+    const clients = getAllConnectedClients(roomId);
 
-    socket.on(ACTIONS.CODE_CHANGE, ({ roomId, code }) => { 
-        socket.in(roomId).emit(ACTIONS.CODE_CHANGE, { code });
+    clients.forEach(({ socketId }) => {
+      io.to(socketId).emit(ACTIONS.JOINED, {
+        clients,
+        username,
+        socketId: socket.id,
+      });
+    });
+  });
+
+  socket.on(ACTIONS.CODE_CHANGE, ({ roomId, code }) => {
+    socket.in(roomId).emit(ACTIONS.CODE_CHANGE, { code });
+  });
+
+  socket.on(ACTIONS.SYNC_CODE, ({ socketId, code }) => {
+    io.to(socketId).emit(ACTIONS.CODE_CHANGE, { code });
+  });
+
+  socket.on("disconnecting", () => {
+    const rooms = [...socket.rooms];
+
+    rooms.forEach((roomId) => {
+      socket.in(roomId).emit(ACTIONS.DISCONNECTED, {
+        socketId: socket.id,
+        username: userSocketMap[socket.id],
+      });
     });
 
-    socket.on(ACTIONS.SYNC_CODE, ({ socketId, code }) => {
-        io.to(socketId).emit(ACTIONS.CODE_CHANGE, { code });
-           });
-
-
-    socket.on("disconnecting", () => {
-        const rooms = [...socket.rooms];
-        rooms.forEach((roomId) => {
-            socket.in(roomId).emit(ACTIONS.DISCONNECTED, {
-                socketId: socket.id,
-                username: userSocketMap[socket.id],
-            });
-        });
-        delete userSocketMap[socket.id];
-
-        socket.leave();
-    });
+    delete userSocketMap[socket.id];
+  });
 });
 
 const PORT = process.env.PORT || 5000;
 
-server.listen(PORT, () => console.log(`Listening on port ${PORT}`));
-         
+server.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
+});
