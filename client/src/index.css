@@ -1,33 +1,94 @@
 @import "tailwindcss";
 
-.CodeMirror {
-  border: 0.5px solid white;
-  border-radius: 5px;
-  width: 95%;
-  min-height: 95%;
-  font-size: 15px;
-  line-height: 1.6;
+body {
+  margin: 0;
+  background: #0f172a;
 }
 
-#bg {
-  background-color: #090300;
+.mainWrap {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  height: 100vh;
 }
 
-#bgg {
-  background-color: #282a36;
-  opacity: 0.5;
+.aside {
+  background: #1c1e29;
+  padding: 16px;
+  color: white;
+  display: flex;
+  flex-direction: column;
 }
 
-#result {
-  padding-top: 20px;
-  padding-left: 20px;
+.clientsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.client {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.userName {
+  margin-top: 5px;
+  font-size: 14px;
+}
+
+.editorWrap {
+  height: 100vh;
+}
+
+.btn {
+  margin-top: 10px;
+  padding: 10px;
+  border: none;
+  cursor: pointer;
+}
+
+.copyBtn {
+  background: #4aed88;
+}
+
+.leaveBtn {
+  background: #ff4d4d;
   color: white;
 }
 
-#btn {
-  transition: 0.2s ease-in-out;
+.CodeMirror {
+  min-height: 100vh;
+  font-size: 16px;
 }
 
-#btn:hover {
-  transform: scale(1.05);
+.mainWrap {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  height: 100vh;
+}
+
+.editorWrap {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.CodeMirror {
+  flex: 1;
+}
+
+.runSection {
+  background: #1e293b;
+  padding: 10px;
+  border-top: 1px solid #334155;
+}
+
+.outputBox {
+  margin-top: 10px;
+  background: #0f172a;
+  padding: 10px;
+  min-height: 120px;
+  color: #4aed88;
+  overflow-y: auto;
 }
