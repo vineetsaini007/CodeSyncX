@@ -5,9 +5,9 @@ import App from './App.jsx'
 import reportWebVitals from './reportWebVitals.jsx'
 
 createRoot(document.getElementById('root')).render(
-  <StrictMode>
+  
     <App />
-  </StrictMode>,
+  
 )
 
 reportWebVitals();
