@@ -10,15 +10,15 @@ import { ACTIONS } from "./Action.js";
 const app = express();
 const server = http.createServer(app);
 
-// ✅ Fix __dirname in ES Modules
+// Fix __dirname in ES Modules
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// ✅ Enable CORS
+// Enable CORS
 app.use(cors());
 app.use(express.json());
 
-// ✅ Socket CORS (important for deployment)
+// Socket CORS (important for deployment)
 const io = new Server(server, {
   cors: {
     origin: "*", // 🔥 Change to frontend URL in production
@@ -26,7 +26,7 @@ const io = new Server(server, {
   },
 });
 
-// ✅ Static build (if serving frontend from backend)
+// Static build (if serving frontend from backend)
 app.use(express.static(path.join(__dirname, "build")));
 
 app.use((req, res) => {
