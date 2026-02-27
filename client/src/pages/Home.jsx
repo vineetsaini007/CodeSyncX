@@ -43,7 +43,7 @@ const Home = () => {
       <div className="max-w-md w-full space-y-4">
         <div className="text-center">
           <h1 className="text-white text-4xl font-bold text-foreground">
-            Welcome To 
+            Welcome To CodeSyncX
           </h1>
 
           <p className="text-white text-muted-foreground">
